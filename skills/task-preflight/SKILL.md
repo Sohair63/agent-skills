@@ -69,9 +69,25 @@ Settle these before writing a line:
 - **Names**: self-describing at the call site and in the product's own vocabulary (see `code-clarity`).
 - **Seams**: one place that calls each external system, so specs can stub it and it can be swapped later.
 - **What gets deleted or replaced** by this change.
+- **Framework first**: before overriding a framework method or hand-rolling something, find the framework's own option, config, i18n key or idiom for it. Override only when none fits, and say why in the PR.
+- **Explicit conditions**: every validation, callback and guard states all of its business preconditions in its own options. Never rely on another callback or a nil check elsewhere to make it safe; a reviewer reads each line on its own.
+- **The test plan**: one example per guarantee, including the declined or blank path, posted the way the real form or client sends it. Dates relative to today when the rule is relative to today.
 - **PR shape**: what files the diff should touch, and nothing else. If unrelated changes would end up in it, they become a separate PR. Picture the reviewer reading the diff: every line should be obviously necessary.
 
-## 8. Write the brief, then build
+## 8. Review the solution before building
+
+Before writing code, get the planned solution reviewed by someone who did not design it. A design defect found in review costs a rewrite; found here it costs a paragraph.
+
+Give an independent agent (`code-reviewer`, or `system-design` when choosing between approaches) the requirement, the planned design, the test plan and the files it touches. Do not give it your reasoning for the design. Ask it to challenge the following:
+- Is there a framework or codebase idiom that does this with less code?
+- Does every writer and entry point behave correctly?
+- Does any rule depend on a side effect elsewhere?
+- Are existing records safe?
+- Does the test plan miss a case?
+
+Run Codex on the same inputs in parallel as a second reviewer (CLAUDE.md has the command). Verify each finding from either reviewer against the code, change the design, and say in the brief what changed and which reviewer raised it. Asking whether to run this review is covered by CLAUDE.md.
+
+## 9. Write the brief, then build
 
 For anything bigger than small, write a short brief and get approval before writing code:
 

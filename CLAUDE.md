@@ -14,7 +14,29 @@ My findings get shared with the team and clients, so my first answer must be fin
 
 ## Before calling it done
 
-Before reporting a feature or fix as done, or handing it over for testing, run `change-impact-check` on shared code you changed and `done-verification`, and end the report with its axis table. Run `branch-self-review` only when I ask for it or say yes to pre-push checks.
+Before reporting a feature or fix as done, or handing it over for testing, run `change-impact-check` on shared code you changed and `done-verification`, and end the report with its axis table.
+
+## Review twice: the solution before implementing, the code before pushing
+
+There are two review points, and each is asked about separately:
+
+1. **Before implementing.** Once the solution is planned (the `task-preflight` design and test plan) and before writing code, have it reviewed (`task-preflight` step 8). A review after the code exists is too late for design mistakes; then they cost a rewrite.
+2. **Before pushing.** Before each push, run `branch-self-review` (or the project's own self-review skill) on the diff. It catches what only shows in the code: duplicated specs, tests that do not post what the real form sends, leftovers.
+
+At both points, also run Codex as a second reviewer. A different model misses different things. Run it in parallel with the Claude review, read-only, and give it the same inputs:
+
+- **Solution:** `codex exec -s read-only -C <repo> -o <scratchpad>/codex-solution.md "<requirement, planned design, test plan, files touched; ask it to challenge the design, not to write code>"`
+- **Code:** `branch-self-review` already runs Codex (`codex review --base <base>`, plus `codex review --uncommitted` for working-tree changes; the two flags cannot be combined). With a project's own self-review skill, run those same commands next to it.
+
+Verify every Codex finding against the code, exactly like the Claude reviewer's findings. In the report, merge both reviews into one list and mark which reviewer found each point. If Codex is not installed or not logged in (`codex login status`), say so and carry on with the Claude review alone.
+
+At each point, ask me with three options:
+
+- **Yes**: run it this time, then ask again next time.
+- **No**: skip it this time, then ask again next time.
+- **Yes for this session**: run it at that point for the rest of the session without asking again.
+
+A project rule that requires either review (for example in the project's CLAUDE.md or memory) takes precedence: then run that one without asking.
 
 ## Migration timestamps
 
