@@ -24,7 +24,7 @@ When creating a database migration file, always use the actual current timestamp
 
 When Sohair forwards a message from a client, first decide whether it needs a reply, even a short acknowledgement, and draft that reply before anything else. Write replies in Sohair's voice, in the first person ("I"), not "we".
 
-Check every promise in a reply against the code, including existing data the fix will not repair. Answer the decision maker first and plainly, state calls instead of inviting debate, say what the client must do, and leave a timeline placeholder. Claim only what was checked; anything still open gets "I'm looking into this". No jargon, no dashes. Give the draft in a code block.
+Check every promise in a reply against the code, including existing data the fix will not repair. Answer the decision maker first and plainly, state calls instead of inviting debate, and say what the client must do. Claim only what was checked; anything still open gets "I'm looking into this". No jargon, no dashes. Give the draft in a code block.
 
 Never start implementation while the conversation with the client is still open. Close it first (questions answered, direction confirmed, reply sent), then build. Settling things up front avoids rework and saves tokens.
 
