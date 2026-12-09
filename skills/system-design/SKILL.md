@@ -3,69 +3,48 @@ name: system-design
 description: Choose the best system-design solution by commissioning an independent architectural audit instead of defending your own proposal. Spawns parallel Plan agents that critique each candidate approach against the actual code and a "least code" constraint, plus a parallel cross-check, then synthesises a verdict. Use when picking an architecture, comparing implementation approaches, or stress-testing a design before building.
 ---
 
-# System Design
+# System design
 
-The trap this skill exists to break: you propose an approach, then spend the rest of the conversation defending it. Self-defence finds reasons your idea works; it does not find the idea that is actually best for *this* codebase. The fix is to **stop being the advocate and become the convener** — commission an independent audit, then follow the evidence.
+Once you have proposed an approach, you tend to defend it, and defending finds reasons it works rather than the approach that is best for this codebase. So act as the convener: have independent agents audit the candidates against the real code, then follow their evidence.
 
-The mechanism: enumerate the real candidates, then **fan out independent `Plan` agents in parallel** — each audits the candidates against the actual code and the **least-code constraint**, with no stake in any one winning — while a **cross-check** agent runs concurrently to attack the front-runner. Synthesise the verdict from what comes back.
+Use it when the candidates are materially different and the wrong call is expensive to undo (a new pattern, a new model, a cross-cutting change), or when you notice yourself defending a design that is being pushed back on. Skip it when there is one obvious way.
 
-Do not skip phases. The value is in the independence, not the speed.
+## 1. Frame the decision
 
-## Phase 1 — Frame the decision (you, inline)
+Write four things briefly, because every agent audits exactly this frame:
 
-Before spawning anything, write down — briefly — four things. Get these wrong and every agent audits the wrong question.
+- **The problem**: what the solution must do, in the requester's words, and what is out of scope.
+- **Hard constraints**: the existing patterns it must fit, the data model, tenancy, compatibility, performance.
+- **Two to four candidates** that are genuinely different. Include the boring one, which often wins, and your own preference if you have one. If you can think of only one, read more code first.
+- **The code it lives among**: the files, models and conventions involved. If you do not know them yet, run an `Explore` pass first and give its map to every agent.
 
-- **The problem.** One or two sentences. What must the solution do? What is explicitly out of scope?
-- **The hard constraints.** What is non-negotiable: existing patterns it must fit (services / facades / concerns / null-objects), data model, multi-tenancy scoping, backward compatibility, performance budget. **The "least code" constraint is always in force** — see below.
-- **The candidate approaches.** At least **2**, ideally **3–4**, materially different — not one real plan plus strawmen. Include the obvious/boring one (often it wins) and your own preferred one if you have one. If you can only think of one, that is a signal to explore the code more before auditing.
-- **What "actual code" the audit must reckon with.** Name the files, modules, models, and existing conventions a solution lives among. Audits against an imagined codebase are worthless. If you don't know the lay of the land yet, run an `Explore` pass first.
+**Least code** applies to every candidate: the winner solves the problem with the least new code and new surface area while meeting the constraints and the project's quality bar. A design that adds a pattern the codebase does not have has to earn it against one that reuses an existing pattern. This is a bias against speculative structure, not code golf.
 
-### The "least code" constraint
+## 2. Audit in parallel
 
-The winning design is the one that solves the problem with the **least net new code and the least new surface area** — fewest new classes, fewest new abstractions, most reuse of what already exists — *while still meeting the hard constraints and the project's quality bar* (services for logic, Sandi limits, no shortcuts). "Least code" is not "golf" and not "skip the right abstraction"; it is a tie-breaker and a bias against speculative generality. A design that introduces a new pattern the codebase doesn't have must *earn* it against a design that reuses an existing one. Every auditor scores against this explicitly.
+In one message, spawn read-only `Plan` agents with the same frame:
 
-## Phase 2 — Commission the independent audit (parallel agents)
+- **Two or three auditors**, each with a different lens:
+  - least code and reuse;
+  - fit with the existing architecture;
+  - risk and longevity.
 
-Spawn these **concurrently in a single message** (multiple `Agent` tool uses in one turn). Give each the same Phase-1 frame verbatim, so they all audit the same question against the same facts.
+  Each reads the named files, scores every candidate, names the trade-offs and ends with a ranked recommendation. Tell each it has no stake in any candidate.
+- **One cross-check** that tries to refute the candidate you lean towards (or the boring one if you have no lean). It looks for where it fails, the cheaper option it misses, the code it duplicates, and the constraint it breaks.
 
-**Auditors — 2 to 3 `Plan` agents, each with a distinct lens.** Pick the lenses that fit the decision; typical set:
+## 3. Decide from the evidence
 
-- **Least-code / reuse lens** — which candidate ships the smallest, most-reuse-heavy diff while meeting constraints? Where does each one duplicate something that already exists?
-- **Fit-to-codebase lens** — which candidate sits most naturally in the existing architecture (patterns, layering, naming, multi-tenancy)? Which one fights the grain and will need follow-up refactors?
-- **Risk / longevity lens** — where does each candidate break under edge cases, scale, future change, or the existing test surface? Which new abstractions will become tomorrow's debt?
+- Weigh the reasons, not the votes. A dissent that cites a concrete code fact beats agreement built on impressions.
+- If the cross-check lands a real hit on your preference, switch. If it misses, say why.
+- When auditors disagree, open the file in question and settle it there.
+- When candidates are close, the smaller surface wins. Graft a good idea from a losing candidate into the winner when it fits.
 
-Each auditor must: read the actual named files (not guess), **score every candidate** against the frame and the least-code constraint, name the trade-offs it sees, and **end with a ranked recommendation with reasons** — even if it dislikes all of them. Tell each one explicitly: *you have no stake in any approach; rank on evidence from the code, not on what was proposed first.*
+## 4. Report, then stop
 
-**Cross-check — 1 `Plan` agent, run in parallel with the auditors.** Its job is adversarial: take the approach the convener (you) currently leans toward — state it in the prompt — and **try to refute it**. Find the case where it fails, the cheaper alternative it overlooks, the existing code it ignores or duplicates, the constraint it quietly violates. Default to "this is not the best option" and make it argue its way back. If you have no lean yet, point it at the boringest candidate instead.
+- The recommended design and the case for it, citing files and patterns.
+- One line per rejected candidate, naming the deciding factor.
+- What the cross-check found and how the recommendation answers it.
+- What new surface the design adds and what it reuses.
+- Risks that carry into implementation.
 
-Use the `Plan` agent type for all of these (read-only architect; it reads code and returns a plan, never edits). Spawn them with the schema-free `Agent` tool. If the codebase context in Phase 1 is thin, prepend a shared `Explore` pass and feed its map into every agent.
-
-## Phase 3 — Synthesise the verdict (you, inline)
-
-The agents return evidence; you make the call. Do **not** just average their rankings.
-
-1. **Tally the rankings** and, more importantly, *why* — a 2–1 split where the dissent names a concrete code fact beats a unanimous vote built on vibes.
-2. **Take the cross-check seriously.** If it landed a real hit on your preferred approach, your preference is wrong — switch. If it whiffed, say why the attack fails. Never wave it away to protect the original proposal.
-3. **Resolve disagreement against the actual code**, not by picking the agent you like. When two auditors conflict, open the file they disagree about and settle it.
-4. **Apply least-code as the tie-breaker.** When candidates are genuinely close on fit and risk, the smaller-surface-area one wins unless a hard constraint says otherwise.
-5. Where the winner is strong but a loser had one better idea, **graft it in** — the output is the best synthesis, not a pure pick.
-
-## Phase 4 — Report
-
-Deliver, concisely:
-
-- **The recommended design** and the one-paragraph case for it, grounded in specific files/patterns.
-- **Why the alternatives lost** — one line each, citing the deciding factor (not "it was worse").
-- **What the cross-check found** and how the recommendation answers it.
-- **The least-code accounting** — what new surface this adds (new classes/abstractions) and what it reuses, and why that's the floor.
-- **Open risks** the audit surfaced that survive into implementation.
-
-Then stop for the user's decision — this skill chooses the design; it does not start building it. Hand off to `/plan` or `/implement` once the user approves the direction.
-
-## When to reach for this
-
-- Choosing between materially different ways to build a feature or refactor.
-- A design you proposed is being pushed back on and you're tempted to defend rather than re-examine.
-- A change touches load-bearing architecture (new pattern, new model, cross-cutting concern) where the wrong call is expensive to unwind.
-
-Not worth it for: one-obvious-way changes, mechanical edits, or anything where the candidates aren't materially different — there's nothing for independent auditors to disagree about.
+Then wait for the user's decision. This skill chooses a design; it does not build it.

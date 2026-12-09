@@ -20,7 +20,7 @@ This is verification, not a spec pass. It writes no spec files.
 
 ## The axes
 
-Walk every axis. Either run it or write down why it does not apply, with a reason a reviewer would accept.
+Run the axes the change can affect, and give a one-line reason for each one you skip. Scale it to the change: a three-line fix inside existing behaviour usually needs the requirement walk, existing data and the neighbouring actions on the record it touches, not seven full passes.
 
 1. **Requirement walk.** List every item asked for in this task. Open the screen or call the path for each and watch it work. Never report an item done from reading the diff.
 2. **Existing data.** For every new or changed default, setting, scope or rule, count the existing rows that will **not** get the new behaviour (a changed default never reaches existing rows). State the count, and ask Sohair before relying on a backfill or leaving them. This is a technical call, not a client question. Also query for records earlier code left in odd states, and run the feature against one of each.
@@ -34,7 +34,7 @@ Walk every axis. Either run it or write down why it does not apply, with a reaso
 
 ## How to run it
 
-- Use only the local dev database and server. Never touch staging or production.
+- Run scenarios on the local dev database and server. Never write to staging or production. Reading production through a read-only replica, to count affected records or find odd states, is fine and often the best evidence.
 - **Scripted scenarios**: write a script in the scratchpad (for Rails, `bin/rails runner`). Wrap every write in a transaction and roll it back, and print each observed value next to the expected one so the output reads as pass or fail. A rolled-back transaction never runs after-commit callbacks, so it proves what a job does, not that the job gets triggered. Check the trigger separately or list it as not run.
 - **Browser**: use Playwright against a server on a port that is not the developer's own. Capture each touched screen in each theme and width, look at every capture, and stop the server afterwards.
 - **Existing specs**: run the spec files for the code you changed.
@@ -62,10 +62,6 @@ When a spec pass is agreed, each row that found a defect or exercises a lifecycl
 
 ## In review
 
-- A "done" report with no axis table: **P1**
-- An axis marked as run with no script or screenshot behind it: **P1**
-- A changed default reported without the count of existing rows it misses: **P1**
-- No neighbouring-actions grid for a record other actions also change: **P1**
-- A flag-gated feature never turned on for an account with existing data: **P2**
-- A touched screen with no dark-mode capture, or a user-visible feature checked as one role only: **P2**
-- A lifecycle step asserted on a computed total instead of the record: **P2**
+- An axis reported as run with nothing behind it (no script output, no capture): **P1**. A claim of verification that did not happen is the worst outcome here.
+- A changed default reported without the count of existing rows it misses, or no neighbouring-actions check on a record other actions also change: **P1**.
+- A missing axis table, a flag never turned on for an account with existing data, a screen with no dark-mode capture, or a lifecycle asserted on a computed total instead of the record: **P2**.

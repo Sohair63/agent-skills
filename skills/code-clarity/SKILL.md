@@ -1,93 +1,48 @@
 ---
 name: code-clarity
-description: Naming, consistency and shape rules Sohair expects in review — self-describing method and variable names, sibling APIs that behave alike, aligned i18n keys, no vague jargon, no over-engineering. Use when writing or reviewing any Ruby, ERB, i18n or JS change, and before pushing a branch.
+description: Naming, consistency and shape rules Sohair expects in review: names that say what they do at the call site, sibling APIs that behave alike, i18n keys shaped like their neighbours, no narrating comments, no speculative structure. Use when writing or reviewing code, and before pushing a branch.
 ---
 
 # Code clarity
 
-Sohair reviews for names first. A reviewer who has to open a method to learn what it
-does has found a bug in the name, not in themselves.
+Sohair reviews names first. If a reader has to open a method to learn what it does, the name is the bug.
 
-## Names must say what they do
+## Names say what happens at the call site
 
-Every method, variable, constant and symbol has to be understandable from the call
-site alone, without reading the body.
+Read the call site out loud. If you cannot say what happens next without opening the method, rename it: `prefetch(products)`, not `warm(products)`.
 
-- ❌ `warm(products)` — warm what, and what does warming mean?
-- ✅ `prefetch(products)` — it fetches ahead of time.
+- Use the product's own terms, ones a reader can grep for in the models or the glossary. Adjectives that only made sense while writing (`fresh`, `held`, `real`, `proper`) are not names.
+- A predicate and a filter over the same idea get different names: `priced?(product)` beside `priceable(products)`, never the same word for both.
+- A constant or reason symbol is named for the fact it records, and symbols that form a set read as a set (`:no_contract_price`, `:no_list_price`).
+- A memo variable matches its method.
 
-The test: read the call site out loud. If you cannot say what happens next, rename it.
+## Sibling methods handle the same cases the same way
 
-Applies equally to:
+Two methods that sit side by side and do the same kind of job treat edge cases alike. If one raises on an unsupported input, the other does too; one silently returning `nil` while its sibling raises is what a reader trips on. Keep "not configured" (a legitimate `nil`) apart from "configured but unsupported" (raise).
 
-- **predicates vs collections** — do not give a filter and a predicate the same name.
-  `priced_by_erp?(product)` (predicate) next to `priceable_by_erp(products)` (filter),
-  never `priced_by_erp` for both.
-- **flag constants** — name them for the fact they record. `ARTICLE_UNKNOWN = false`
-  beats `NO_PRICE = false`; the caller needs to know *why* there is no price.
-- **detail/reason symbols** — keep one family. `:no_erp_pricing`, `:no_contract_price`,
-  `:not_from_erp` read as a set; `:other_erp_product` does not.
-- **memo variables** — match the method. `@catalogue_stamped_by_erp` for
-  `catalogue_stamped_by_erp?`.
+## i18n keys take the shape of their neighbours
 
-## Sibling APIs behave alike
-
-Two methods that sit next to each other and do the same kind of job must handle the
-same edge cases the same way. If `client_for` raises on an unsupported ERP,
-`contract_pricing_for` raises too — silently returning `nil` from one and raising from
-the other is the inconsistency a reader will trip on.
-
-Distinguish deliberately between "not configured" (a legitimate `nil`) and "configured
-but unsupported" (raise). Do not collapse them into one silent `nil`; see the sibling
-rule about silent rescues.
-
-## i18n keys match their neighbours
-
-A new key adopts the shape of the keys around it. Do not nest one child under a parent
-just to name it:
+A new key follows the keys around it. Do not nest a child under a parent just to name it:
 
 ```yaml
 # ❌
 checkout:
-  contract_price_missing:
-    tooltip: "Catalogue price…"
+  price_missing:
+    tooltip: "List price shown…"
 
 # ✅
 checkout:
-  contract_price_missing: "Catalogue price…"
+  price_missing: "List price shown…"
 ```
-
-Add to `en.yml` and `de.yml` at the same path, then run `bin/i18n_check`.
-
-## English on our side of the boundary
-
-The external system's German stops where we parse it. `params[:Filiale]` is the TopM
-XML parameter and stays German; everything upstream of it is `shop_number`. A German
-identifier appearing in a method signature, a local, a hash key or a cache key part is
-a bug. Same for env vars in rake tasks: `CUSTOMER_NUMBER`, not `KUNDE`.
 
 ## Comments
 
-Only for a constraint the code cannot express. Never narrate what the next line does —
-if the code needs narrating, the names are wrong. Put the reasoning in the commit
-message instead, where it belongs and where it does not rot.
+Only for a constraint the code cannot show. If a line needs narrating, its names are wrong. Reasoning goes in the commit message.
 
 ## Split for clarity, not for architecture
 
-Break a method up when a piece of it has a name worth reading. Do not introduce a
-class, a module, a service object or an abstraction layer because a change *might*
-need it later. Propose the lightest thing that works and let Sohair ask for more.
+Break a method up when a piece of it has a name worth reading. Do not add a class, module or service because a change might need it later. Propose the lightest thing that works; Sohair will ask for more if he wants it.
 
 ## Destructive defaults
 
-A maintenance task's no-argument path must not be the destructive one.
-`Rails.cache.clear` behind a missing env var is a footgun; require the arguments and
-gate the blunt version behind an explicit `ALL=1`.
-
-## Before pushing
-
-- names read correctly at every call site
-- `bin/rubocop` clean
-- `bin/i18n_check` parity OK
-- specs run **alone** — a concurrent suite against the same tenant test DB produces
-  deadlocks, FK violations and uniqueness errors that look like real failures
+A maintenance task's no-argument path is never the destructive one. Require the arguments, and put the blunt version behind an explicit flag such as `ALL=1`.
