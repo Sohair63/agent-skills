@@ -14,7 +14,7 @@ My findings get shared with the team and clients, so my first answer must be fin
 
 ## Before calling it done
 
-Before reporting a feature or fix as done, or handing it over for testing, run `change-impact-check` on shared code you changed and `done-verification`, and end the report with its axis table.
+Before reporting a feature or fix as done, or handing it over for testing, run `change-impact-check` on shared code you changed and `done-verification` (or the project's own versions of them), and end the report with the axis table.
 
 ## Review twice: the solution before implementing, the code before pushing
 

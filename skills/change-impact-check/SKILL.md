@@ -5,7 +5,7 @@ description: Blast-radius check. Before shipping any change, prove it does not b
 
 # Change impact check
 
-If the project has its own ripple or impact skill, use that one as well; it holds the project's specifics.
+If the project has its own ripple or impact skill, follow that one instead of this one. It is the same check with the project's specifics, and running both doubles the work.
 
 ## The rule
 

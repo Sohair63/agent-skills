@@ -5,7 +5,7 @@ description: Senior review of your own unpushed work before it reaches a reviewe
 
 # Branch self-review
 
-If the project has its own self-review skill or reviewer agents, use those as well.
+If the project has its own self-review skill, follow that one instead of this one, and still run Codex as CLAUDE.md says. Use the project's reviewer agents when it has them.
 
 Sohair pushes this work under his own name. A defect a careful read would have caught costs him credibility with the reviewer. Passing specs and a clean linter are not a review; they only show the code does what you already assumed.
 

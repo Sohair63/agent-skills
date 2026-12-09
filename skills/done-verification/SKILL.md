@@ -5,7 +5,7 @@ description: Run before reporting any feature or bug fix as done, and before han
 
 # Done verification
 
-If the project has its own verification skill, use that one as well; it holds the project's roles, ports, sign-in and tooling.
+If the project has its own verification skill, follow that one instead of this one. It holds the project's roles, ports, sign-in and tooling, and running both doubles the work.
 
 Sohair should never be the first person to find a defect a scripted check could have found. Defects found by hand after specs pass are rarely exotic. They sit just outside the path the code was written for: a duplicate created when a parent record changes, a new default that never reaches existing rows, an admin who cannot see the thing, a parent screen nobody opened, dark mode left unchecked, an item reported done that was never built.
 

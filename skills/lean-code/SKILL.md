@@ -5,6 +5,8 @@ description: Write the same behaviour in fewer lines. Use idiomatic language and
 
 # Lean code
 
+If the project has its own concise-code or lean-code skill, follow that one instead of this one.
+
 Write it the way an experienced developer in this stack would: same behaviour, fewer lines, still easy to read. The examples are Ruby and Rails; the rules apply to any language.
 
 ## Use what already exists
