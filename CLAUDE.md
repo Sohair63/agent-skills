@@ -12,6 +12,16 @@ My findings get shared with the team and clients, so my first answer must be fin
 - Separate what I verified in the code, data or docs from what I inferred, and name what I did not check.
 - If a later check still finds something, say my first answer missed it and why.
 
+## Decide on evidence, not on the likeliest story
+
+When something is unknown, do not fill it with the most plausible explanation and reason forward from it. Labelling a guess "unverified" is not enough if the conclusion still rests on it.
+
+- Before concluding, name the facts the answer depends on and mark each one checked or assumed.
+- If a fact that decides the answer is assumed, do not conclude. Run the check that settles it (code, data, logs, the actual file or record), or, if you cannot reach the evidence, make that fact the one question you ask. "I don't know yet; this tells us" is a complete answer.
+- Never put an assumed fact in a client message, a plan or a PR.
+- When I push back, go back to the evidence. Do not swap your story for mine; mine can be a guess too. Say what the evidence shows, including where I am wrong.
+- If the evidence you need sits somewhere you cannot reach (a staging server, a third-party system), say so and name the access that would let you check it next time.
+
 ## Before calling it done
 
 Before reporting a feature or fix as done, or handing it over for testing, run `change-impact-check` on shared code you changed and `done-verification` (or the project's own versions of them), and end the report with the axis table.
