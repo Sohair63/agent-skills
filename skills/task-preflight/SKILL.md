@@ -36,7 +36,7 @@ Keep what was asked separate from what you assume. If the small version fully me
 
 ## 3. Map the current system, end to end
 
-Read the project's domain docs and decision log first, if it has them. Then read the code; do not infer from names. Name the files for each item that applies:
+Read the project's domain docs for this area and its decision log first, if it has them. Then read the code; do not infer from names. Name the files for each item that applies:
 
 - **Entry points**: every way a user, job, API client, webhook, import, console task or mobile app reaches the behaviour.
 - **Data**: models, columns, constraints, callbacks and scopes involved, and which existing records this change affects on deploy. Count them on production data when the project has a read-only way to do so.
@@ -120,7 +120,14 @@ For a small change, the brief is a few lines inline. For a feature, write it and
 
 Build it in one complete pass, lean (`lean-code`, `code-clarity`). Check every other path into the changed code (`change-impact-check`) and run `done-verification` before calling it done.
 
-If the client decided a business rule along the way, record it where the project keeps decisions, so nobody asks again.
+## 11. Leave the knowledge behind
+
+The map from step 3 is the expensive part of the task; do not throw it away. In the same PR:
+- If the area had no domain doc, add a short one where the project keeps them: how the area works, the states its records move through, the jobs that act on them, who can do what, and what staff can already fix by hand. Only what you verified in code.
+- If the change alters how the area works, update its doc.
+- If the client decided a business rule, add it to the project's decision log with the date and who decided.
+
+If the project has no place for these yet, propose one to Sohair once rather than inventing a layout. The next task in that area then starts from what this one learned.
 
 ## Complete, not bigger
 
