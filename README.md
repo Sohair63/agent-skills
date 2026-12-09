@@ -19,7 +19,7 @@ The script symlinks `CLAUDE.md` to `~/.claude/CLAUDE.md` and each folder in `ski
 
 | Skill | When it runs |
 | --- | --- |
-| `task-preflight` | Start of every task: end-to-end audit, product decisions settled up front, code and PR shape pre-designed |
+| `task-preflight` | Start of every task: size the change against the ask, read the system end to end, answer questions from code and data before asking, pre-design the smallest complete change |
 | `change-impact-check` | Changing shared code, and as the gate before a commit or PR |
 | `done-verification` | Before reporting work as done: existing data, lifecycle, rollout, roles, data shapes, presentation |
 | `branch-self-review` | On request or before pushing: independent reviewers plus Codex, verify findings, fix P1 and P2 |

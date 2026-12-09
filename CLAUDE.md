@@ -2,7 +2,7 @@
 
 ## Start of every task
 
-Before planning or writing code for any task, load the `task-preflight` skill (`~/.claude/skills/task-preflight/SKILL.md`) and follow it. If the project has its own architecture or audit skill, run that one as well. Act as the system architect and senior reviewer on the change: understand it end to end, settle every product decision up front (infer from the code first, then ask everything else in one round), pre-think the code and the PR, then build it complete. Skip only for typos, copy-only edits, log lines and agent-config edits.
+Before planning or writing code for any task, load the `task-preflight` skill (`~/.claude/skills/task-preflight/SKILL.md`) and follow it. If the project has its own architecture or audit skill, run that one as well. Act as the senior engineer who knows the product: understand the change end to end, size it against what was literally asked, answer questions from the code, the data and recorded decisions before asking anyone, pre-think the code and the PR, then build the smallest complete change. Analyse deeply, change only what the ask needs. Skip only for typos, copy-only edits, log lines and agent-config edits.
 
 ## Audit before answering
 
@@ -47,6 +47,8 @@ When creating a database migration file, always use the actual current timestamp
 When Sohair forwards a message from a client, first decide whether it needs a reply, even a short acknowledgement, and draft that reply before anything else. Write replies in Sohair's voice, in the first person ("I"), not "we".
 
 Check every promise in a reply against the code, including existing data the fix will not repair. Answer the decision maker first and plainly, state calls instead of inviting debate, and say what the client must do. Claim only what was checked; anything still open gets "I'm looking into this". No jargon, no dashes. Give the draft in a code block.
+
+Keep the size of the reply matched to the size of the change. A small fix gets a short message: what will happen, in the client's words, and anything they need to do. Never put an option in front of the client that they did not raise, and never describe how the code works. When something is unclear, ask with one concrete example they can answer in a word (a family pays $1,000 a month, November's bill is already created...).
 
 Never start implementation while the conversation with the client is still open. Close it first (questions answered, direction confirmed, reply sent), then build. Settling things up front avoids rework and saves tokens.
 
