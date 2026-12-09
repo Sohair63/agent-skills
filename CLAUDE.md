@@ -40,7 +40,7 @@ A project rule that requires either review (for example in the project's CLAUDE.
 
 ## Migration timestamps
 
-When creating a database migration file, always use the actual current timestamp for the filename prefix (run `date +%Y%m%d%H%M%S`, or `bin/rails generate migration`, which does this). Never hand-write a rounded time like `20260825090000` (9am of the current day). Fabricated timestamps have caused migration ordering conflicts between branches and will again.
+When creating a database migration file, always use the actual current timestamp for the filename prefix (run `date -u +%Y%m%d%H%M%S`, in UTC like Rails, or `bin/rails generate migration`, which does this). Never hand-write a rounded time like `20260825090000` (9am of the current day). Fabricated timestamps have caused migration ordering conflicts between branches and will again.
 
 ## Client messages
 
